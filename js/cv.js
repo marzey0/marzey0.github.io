@@ -459,7 +459,7 @@ const ui = (() => {
     const say = index => {
       if (name.textContent !== slides[index].el.dataset.map) { name.textContent = slides[index].el.dataset.map; show(); }
       else if (plate.hidden) show();
-      plate.style.top = `${buttons[index].offsetTop - 16}px`;
+      plate.style.top = `${buttons[index].offsetTop - 20}px`;
       linger();
     };
 
@@ -481,16 +481,16 @@ const ui = (() => {
         button.toggleAttribute('data-current', i === current);
         button.toggleAttribute('data-pointed', i === pointed);
       });
-      reach.style.top = `${buttons[0].offsetTop + 16}px`;
+      reach.style.top = `${buttons[0].offsetTop + 21}px`;
       reach.style.height = `${Math.max(0, buttons[current].offsetTop - buttons[0].offsetTop)}px`;
     };
 
     const layout = () => {
       const count = buttons.length;
-      const step = Math.min(32, Math.max(16, (innerHeight - 220) / count));
+      const step = Math.min(40, Math.max(16, (innerHeight - 220) / count));
       const first = Math.round((innerHeight - (count - 1) * step) / 2);
       buttons.forEach((button, i) => { button.style.top = `${first + i * step}px`; });
-      rail.style.top = `${first + 16}px`;
+      rail.style.top = `${first + 21}px`;
       rail.style.height = `${(count - 1) * step}px`;
       paint();
       if (!plate.hidden && pointed >= 0) say(pointed);

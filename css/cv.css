@@ -192,7 +192,7 @@
   .scrollbar__rail,
   .scrollbar__reach {
     position: absolute;
-    right: .9375rem;
+    right: 1.34375rem;
     width: 1px;
     background: var(--border);
   }
@@ -204,24 +204,24 @@
   /* Навигация заметно крупнее сайтовых маркеров: оглавление презентации
      должно читаться с расстояния. */
   .scrollbar__mark {
-    width: 2rem;
-    height: 2rem;
-    padding: .5rem;
+    width: 2.75rem;
+    height: 2.75rem;
+    padding: .625rem;
   }
 
   .scrollbar__mark:before {
-    width: 1rem;
-    height: 1rem;
+    width: 1.5rem;
+    height: 1.5rem;
   }
 
   .scrollbar__line {
     width: .25rem;
-    right: .875rem;
+    right: 1.25rem;
   }
 
   .scrollbar__line[data-held] {
     width: .375rem;
-    right: .8125rem;
+    right: 1.1875rem;
   }
 
   .scrollbar[data-light] .scrollbar__rail {
@@ -440,6 +440,15 @@
 
   .cv-panel .section-head {
     margin-bottom: 0;
+    /* Небольшой отступ сверху: выносные знаки букв («й», «б») не должны
+       попадать под полупрозрачную шапку. */
+    margin-top: .5rem;
+  }
+
+  /* Подзаголовок заметно мельче утверждения. */
+  .section-head__tail {
+    font-size: 1.0625rem;
+    line-height: 1.5rem;
   }
 
   .cv-head {
@@ -805,6 +814,26 @@
     .cv-plates--row {
       grid-template-columns: repeat(4, minmax(0, 1fr));
     }
+  }
+
+  /* Теги кейса: ряд из трёх компактных плашек. */
+  .cv-plates--tags {
+    margin-top: 1.5rem;
+  }
+
+  .cv-plates--tags .cv-plate {
+    min-height: 5rem;
+  }
+
+  @media (width >= 48rem), print {
+    .cv-plates--tags {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+  }
+
+  /* Блок языков — по середине экрана: воздух делится поровну. */
+  #languages .cv-panel {
+    align-content: center;
   }
 
   /* --- Диаграмма лидов по месяцам --- */
@@ -1405,24 +1434,37 @@
     }
 
     .cv-light .cv-panel {
-      grid-template-rows: [air-over] minmax(.75rem, 1fr) [head] min-content [row] min-content [note] min-content [seam] minmax(1rem, 1fr) [sign] min-content [air-vow] minmax(.75rem, 1fr) [vow] min-content [air-under] minmax(1.5rem, 1fr);
+      grid-template-rows: [air-over] minmax(.75rem, 1fr) [head] min-content [row] min-content [note] min-content [seam] minmax(1rem, 1fr) [sign] min-content [air-vow] minmax(.75rem, 1fr) [vow] min-content [air-under] minmax(2.5rem, 1fr);
     }
 
     .site-footer {
-      padding-block: 1.25rem 1.75rem;
+      padding-block: 1.25rem 2.5rem;
     }
 
     .site-footer__grain-art {
-      --fit-cap: 5rem;
-      font-size: min(8.9cqw, 5rem);
+      --fit-cap: 4.5rem;
+      font-size: min(8.9cqw, 4.5rem);
     }
 
     html[data-script="latin"] .site-footer__grain-art {
-      font-size: min(12.4cqw, 5rem);
+      font-size: min(12.4cqw, 4.5rem);
     }
 
     html[data-deck] .cv-panel {
       padding-bottom: 2.5rem;
+    }
+  }
+
+  /* Совсем низкие окна: растр имени ещё мельче, чтобы хвосты букв
+     («р», «у», «ф») не доставали до края. */
+  @media (height < 42em) {
+    .site-footer__grain-art {
+      --fit-cap: 3.5rem;
+      font-size: min(8.9cqw, 3.5rem);
+    }
+
+    html[data-script="latin"] .site-footer__grain-art {
+      font-size: min(12.4cqw, 3.5rem);
     }
   }
 }

@@ -1,0 +1,25 @@
+<!doctype html><meta charset="utf-8"><title>probe</title>
+<iframe id="f" style="width:1366px;height:768px;border:0"></iframe>
+<pre id="out">PENDING</pre>
+<script>
+const qs = new URLSearchParams(location.search);
+const screen = qs.get('screen') || 'cover';
+const lang = qs.get('lang') || '';
+const f = document.getElementById('f');
+f.src = '/' + lang + '?motion=off#' + screen;
+f.onload = () => setTimeout(() => {
+  try {
+    const w = f.contentWindow, d = f.contentDocument;
+    const panel = d.querySelector('.screen.is-active .cv-panel, .screen.is-active .panel');
+    const out = { screen: screen + lang };
+    if (panel) out.panelOverflow = panel.scrollHeight - panel.clientHeight;
+    const marks = d.querySelectorAll('.scrollbar__mark');
+    if (marks[1]) { const r = marks[1].getBoundingClientRect(); out.mark = [Math.round(r.width), Math.round(r.height)]; }
+    out.scrollW = d.documentElement.scrollWidth;
+    document.getElementById('out').textContent = 'PROBE ' + JSON.stringify(out);
+  } catch (e) {
+    document.getElementById('out').textContent = 'PROBE-ERR ' + e;
+  }
+  document.title = 'PROBE-DONE';
+}, 2200);
+</script>
