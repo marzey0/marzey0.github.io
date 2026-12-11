@@ -93,7 +93,9 @@
   /* Низкое окно (ноутбук): воздух под шапкой и над счётчиком — на шаг меньше. */
   @media (height < 56.25em) {
     html[data-deck] .cv-panel {
-      padding-top: calc(var(--passage-solid) + 1.5rem);
+      /* + 2rem: ровно за полупрозрачный пандус шапки, иначе верхушки
+         выносных знаков («й», «б») выглядят срезанными. */
+      padding-top: calc(var(--passage-solid) + 2rem);
       padding-bottom: 3.5rem;
     }
   }
@@ -475,9 +477,6 @@
 
   .cv-panel .section-head {
     margin-bottom: 0;
-    /* Небольшой отступ сверху: выносные знаки букв («й», «б») не должны
-       попадать под полупрозрачную шапку. */
-    margin-top: .5rem;
   }
 
   /* Подзаголовок заметно мельче утверждения. */
@@ -1449,7 +1448,8 @@
     }
 
     html[data-deck] .cv-panel {
-      padding-top: calc(var(--passage-solid) + .75rem);
+      /* + 2rem: за пределами полупрозрачного пандуса шапки. */
+      padding-top: calc(var(--passage-solid) + 2rem);
       padding-bottom: 2.5rem;
     }
 
