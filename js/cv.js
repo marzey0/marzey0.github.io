@@ -846,6 +846,9 @@ const ui = (() => {
     await fonts();
     fitTexts();
     watchTexts();
+    // Медленная сеть: если шрифты доехали позже стартового таймаута,
+    // пересаживаем растр по настоящим метрикам.
+    document.fonts.ready.then(() => fitTexts());
     nav.layout();
     // Сайт прячет содержимое до входа (data-entering) и показывает анимацией.
     if (!still()) {

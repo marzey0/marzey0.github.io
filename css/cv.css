@@ -262,12 +262,35 @@
     width: min(100%, 14rem);
   }
 
+  /* Средние экраны: фото крупнее, когда по высоте есть запас. */
+  @media (width >= 36rem) and (height >= 48.5em) {
+    .cv-cover__photo {
+      width: min(100%, 18rem);
+    }
+  }
+
   .cv-cover__facts {
     grid-row: facts;
   }
 
   .cv-cover__vow {
     grid-row: vow;
+  }
+
+  /* Растр на обложке — всегда одной строкой: скрипт сажает его по ширине
+     контейнера, а двухстрочный вариант не помещается в экран по высоте
+     (на телефонах вторая строка обрезалась и наезжала на счётчик). */
+  .cv-cover .hero-vow__line[data-vow="whole"] {
+    display: block;
+  }
+
+  .cv-cover .hero-vow__line[data-vow="first"],
+  .cv-cover .hero-vow__line[data-vow="second"] {
+    display: none;
+  }
+
+  .cv-cover .hero-vow__art {
+    height: 1em;
   }
 
   /* Крупная «растровая» надпись: без JavaScript размер задан стилями — доля ширины
@@ -362,6 +385,13 @@
     padding: .75rem;
   }
 
+  /* С настоящим снимком рамка и подпись заглушки не нужны:
+     бокс держит пропорцию, снимок заполняет его целиком. */
+  .cv-photo:has(img) {
+    border: 0;
+    padding: 0;
+  }
+
   .cv-photo__mark {
     --mark-size: 2rem;
   }
@@ -384,6 +414,7 @@
     width: 100%;
     height: 100%;
     object-fit: cover;
+    object-position: 50% 22%;
   }
 
   @media (width >= 36rem) {
@@ -401,7 +432,8 @@
 
     .cv-cover__photo {
       grid-row: deck / vow;
-      grid-column: rail;
+      /* Вся правая сторона: колонка rail плюс поля — фото крупнее. */
+      grid-column: content-end / full-end;
       align-self: stretch;
       justify-self: stretch;
       width: 100%;
