@@ -453,6 +453,27 @@
     white-space: normal;
   }
 
+  /* Имя в шапке — без квадратного знака и без капса. На обложке его прячем:
+     рядом и так стоит имя в заголовке, со второго экрана — появляется. */
+  .site-brand b {
+    text-transform: none;
+    letter-spacing: .01em;
+  }
+
+  body:has(#cover.is-active) .site-brand {
+    display: none;
+  }
+
+  body:has(#cover.is-active) .site-aside {
+    justify-content: flex-end;
+  }
+
+  /* Длинный заголовок экрана автоматизации — компактнее: главное здесь текст. */
+  #case-etazhi .section-head__claim {
+    font-size: clamp(1.75rem, 1rem + 2vw, 2.5rem);
+    line-height: 1.15;
+  }
+
   /* Число-«растр» в правой колонке — сверху, вровень с заголовком. Оно ниже
      блока заголовка с подписью, поэтому фигура на всю ширину отстоит от него
      не меньше чем на 2,5 рем. */
@@ -1315,6 +1336,93 @@
     .cv-light .closer-action .cut-button {
       max-width: none;
       min-width: 0;
+    }
+  }
+
+  /* Ноутбук по высоте (1366×768 и близкие): типографика компактнее, чтобы
+     каждый экран помещался целиком, без прокрутки, и оставался воздух. */
+  @media (height < 48.5em) {
+    .section-head__claim {
+      font-size: 2.25rem;
+      line-height: 1.15;
+    }
+
+    html[data-deck] .cv-panel {
+      padding-top: calc(var(--passage-solid) + .75rem);
+      padding-bottom: 2.5rem;
+    }
+
+    .cv-path tbody th,
+    .cv-path tbody td {
+      padding-top: .625rem;
+      padding-bottom: .625rem;
+    }
+
+    .cv-path .table__cell {
+      font-size: 1rem;
+      line-height: 1.5rem;
+    }
+
+    .prose {
+      margin-top: 1.25rem;
+      font-size: 1.0625rem;
+    }
+
+    .prose p + p {
+      margin-top: 1em;
+    }
+
+    .cv-chart {
+      margin-top: 1.5rem;
+      --plot: 6.5rem;
+    }
+
+    .cv-chart__note {
+      margin-top: .75rem;
+    }
+
+    .cv-bands {
+      margin-top: 1.5rem;
+    }
+
+    .cv-band,
+    .cv-band--first,
+    .cv-band--soon,
+    .cv-band--review {
+      min-height: 3.5rem;
+    }
+
+    .cv-band--first .cv-band__value {
+      font-size: clamp(2rem, 5vw, 3rem);
+    }
+
+    .cv-plate {
+      min-height: 4.5rem;
+    }
+
+    .cv-plates--count {
+      margin-top: 1.5rem;
+    }
+
+    .cv-light .cv-panel {
+      grid-template-rows: [air-over] minmax(.75rem, 1fr) [head] min-content [row] min-content [note] min-content [seam] minmax(1rem, 1fr) [sign] min-content [air-vow] minmax(.75rem, 1fr) [vow] min-content [air-under] minmax(1.5rem, 1fr);
+    }
+
+    .site-footer {
+      padding-block: 1.25rem 1.75rem;
+    }
+
+    .site-footer__grain-art {
+      --fit-cap: 5rem;
+      font-size: min(8.9cqw, 5rem);
+    }
+
+    html[data-script="latin"] .site-footer__grain-art {
+      font-size: min(12.4cqw, 5rem);
+    }
+
+    html[data-deck] .cv-panel {
+      padding-bottom: 2.5rem;
     }
   }
 }
