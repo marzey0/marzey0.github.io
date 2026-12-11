@@ -1,0 +1,1488 @@
+/* ============================================================================
+   cv.css — то, что нужно резюме поверх дизайн-системы сайта kovalseo.com.
+   Стили сайта лежат в css/kovalseo/ без правок. Слои deck и cv объявлены позже
+   слоёв сайта, поэтому при равной специфичности выигрывают правила отсюда.
+   ============================================================================ */
+
+/* ----------------------------------------------------------------------------
+   1. Режим экранов. Включает скрипт: без JavaScript страница остаётся сплошным
+   скроллом, как свёрсталась.
+   ---------------------------------------------------------------------------- */
+@layer deck {
+  html[data-deck],
+  html[data-deck] body {
+    overflow: clip;
+    overscroll-behavior: none;
+  }
+
+  html[data-deck] .screens {
+    position: fixed;
+    inset: 0;
+    margin: 0;
+    overflow: clip;
+  }
+
+  html[data-deck] .screen {
+    position: absolute;
+    inset: 0;
+    visibility: hidden;
+  }
+
+  html[data-deck] .screen.is-active {
+    visibility: visible;
+  }
+
+  /* Открытое мобильное меню прячет экран, как на сайте, — и служебные знаки deck’а. */
+  html[data-deck][data-menu="open"] .screen {
+    visibility: hidden;
+  }
+
+  html[data-deck][data-menu="open"] .deck-status,
+  html[data-deck][data-menu="open"] .scrollbar {
+    visibility: hidden;
+  }
+
+  html[data-deck] .panels {
+    display: flex;
+    height: 100%;
+    transform: translateX(0);
+    transition: transform .65s cubic-bezier(.35, 0, .15, 1);
+  }
+
+  html[data-deck] .panel {
+    flex: 0 0 100%;
+    min-width: 0;
+    height: 100%;
+    overflow-y: auto;
+    overflow-x: clip;
+    overscroll-behavior: contain;
+    scrollbar-width: none;
+    position: relative;
+    touch-action: pan-y pinch-zoom;
+  }
+
+  html[data-deck] .screen:focus {
+    outline: none;
+  }
+
+  html[data-deck] .panel::-webkit-scrollbar {
+    display: none;
+  }
+
+  html[data-deck] .site-header {
+    position: fixed;
+    inset: 0 0 auto;
+  }
+
+  /* Волна заливает и шапку: пока экраны меняются, сверху не остаются «висящие» знаки. */
+  html[data-deck] .page-turn__ink {
+    z-index: 31;
+  }
+
+  html[data-deck] .cv-panel {
+    padding-top: calc(var(--passage-solid) + 2.5rem);
+    padding-bottom: 4.5rem;
+  }
+
+  /* Свободное место остаётся внизу, а не расходится неравными промежутками
+     между блоками. */
+  html[data-deck] .cv-panel {
+    align-content: start;
+  }
+
+  /* Низкое окно (ноутбук): воздух под шапкой и над счётчиком — на шаг меньше. */
+  @media (height < 56.25em) {
+    html[data-deck] .cv-panel {
+      padding-top: calc(var(--passage-solid) + 1.5rem);
+      padding-bottom: 3.5rem;
+    }
+  }
+
+  /* Обложка начинается сразу под шапкой — та же геометрия, что у hero сайта.
+     Первая строка отступает от «пандуса» шапки (полупрозрачного растра под ней). */
+  html[data-deck] .cv-cover {
+    height: calc(100% - var(--passage-solid));
+    min-height: 0;
+    margin-top: var(--passage-solid);
+  }
+
+  html[data-deck] .cv-light {
+    min-height: 0;
+    padding: 0;
+  }
+
+  /* Ряды тёмного экрана заданы в слое cv (они же без JavaScript); здесь только поля. */
+  html[data-deck] .cv-light .cv-panel {
+    padding-bottom: 2rem;
+  }
+
+  /* Счётчик экранов и полос — слева внизу. */
+  .deck-status {
+    display: none;
+  }
+
+  /* Плашка под счётчиком: когда полоса выше экрана и прокручивается, текст
+     заходит под неё, а не смешивается с цифрами. */
+  html[data-deck] .deck-status {
+    position: fixed;
+    left: var(--margin);
+    bottom: 1rem;
+    z-index: 25;
+    display: flex;
+    align-items: center;
+    gap: .75rem;
+    padding: .25rem .625rem .25rem 0;
+    background: var(--ground);
+    font: 500 .875rem / 1rem var(--mono);
+    letter-spacing: .02em;
+    color: var(--quiet);
+    pointer-events: none;
+  }
+
+  .deck-status__count {
+    color: var(--ink);
+  }
+
+  .deck-status__name {
+    font: var(--label-font);
+    letter-spacing: .08em;
+    text-transform: uppercase;
+  }
+
+  .deck-status__panels {
+    display: flex;
+    gap: .25rem;
+  }
+
+  .deck-status__panels[hidden] {
+    display: none;
+  }
+
+  .deck-status__pip {
+    display: block;
+    width: .5rem;
+    height: .5rem;
+    border: 1px solid var(--border);
+  }
+
+  .deck-status__pip.is-on {
+    border-color: var(--ink);
+    background: var(--ink);
+  }
+
+  html[data-deck] .deck-status[data-light] {
+    color: var(--quiet-inverse);
+    background: var(--ink);
+  }
+
+  html[data-deck] .deck-status[data-light] .deck-status__count {
+    color: var(--light);
+  }
+
+  html[data-deck] .deck-status[data-light] .deck-status__pip {
+    border-color: var(--border);
+  }
+
+  html[data-deck] .deck-status[data-light] .deck-status__pip.is-on {
+    border-color: var(--light);
+    background: var(--light);
+  }
+
+  /* Маркеры экранов справа: тонкая линия через все маркеры и ход до текущего. */
+  .scrollbar__rail,
+  .scrollbar__reach {
+    position: absolute;
+    right: .9375rem;
+    width: 1px;
+    background: var(--border);
+  }
+
+  .scrollbar__reach {
+    background: var(--ink);
+  }
+
+  /* Навигация заметно крупнее сайтовых маркеров: оглавление презентации
+     должно читаться с расстояния. */
+  .scrollbar__mark {
+    width: 2rem;
+    height: 2rem;
+    padding: .5rem;
+  }
+
+  .scrollbar__mark:before {
+    width: 1rem;
+    height: 1rem;
+  }
+
+  .scrollbar__line {
+    width: .25rem;
+    right: .875rem;
+  }
+
+  .scrollbar__line[data-held] {
+    width: .375rem;
+    right: .8125rem;
+  }
+
+  .scrollbar[data-light] .scrollbar__rail {
+    background: var(--hairline-inverse);
+  }
+
+  .scrollbar[data-light] .scrollbar__reach {
+    background: var(--light);
+  }
+}
+
+/* ----------------------------------------------------------------------------
+   2. Обложка
+   ---------------------------------------------------------------------------- */
+@layer cv {
+  .cv-cover {
+    grid-template-rows: [air] minmax(calc(var(--passage-ramp) + .5rem), 3.5rem) [head] auto [deck-air] minmax(1.5rem, 2rem) [deck] auto [photo-air] minmax(1.5rem, 2rem) [photo] auto [open] minmax(3rem, 1fr) [action] auto [facts-air] minmax(1.5rem, 2.5rem) [facts] auto [vow-air] minmax(2rem, var(--vow-air)) [vow] auto [under] minmax(1rem, 1fr);
+  }
+
+  .cv-cover__headline {
+    grid-row: head;
+  }
+
+  .cv-cover__deck {
+    grid-row: deck;
+    grid-column: content;
+    max-width: 40rem;
+    text-wrap: pretty;
+  }
+
+  .cv-cover__action {
+    grid-row: action;
+  }
+
+  .cv-cover__photo {
+    grid-row: photo;
+    grid-column: content;
+    width: min(100%, 14rem);
+  }
+
+  .cv-cover__facts {
+    grid-row: facts;
+  }
+
+  .cv-cover__vow {
+    grid-row: vow;
+  }
+
+  /* Крупная «растровая» надпись: без JavaScript размер задан стилями — доля ширины
+     контейнера по длине строки; с JavaScript скрипт считает точнее и пишет размер в элемент. */
+  .hero-vow__art {
+    --fit-cap: 3.625rem;
+    font-size: min(10.9cqw, 3.625rem);
+  }
+
+  html[data-script="cyrillic"] .hero-vow__art {
+    --fit-cap: 3.375rem;
+    font-size: min(4.2cqw, 3.375rem);
+  }
+
+  /* Кириллица шире латиницы: крупный «растр» включаем раньше, чем на сайте, — читается лучше. */
+  @container (width >= 1100px) {
+    html[data-script="cyrillic"] .hero-vow__fine,
+    html[data-script="cyrillic"] .hero-vow__near-dense {
+      display: none;
+    }
+
+    html[data-script="cyrillic"] .hero-vow__dense,
+    html[data-script="cyrillic"] .hero-vow__near-coarse {
+      display: inline;
+    }
+  }
+
+  .cv-facts {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    display: flex;
+    flex-direction: column;
+    gap: .5rem;
+  }
+
+  .cv-facts li {
+    display: flex;
+    align-items: center;
+    gap: .625rem;
+    font: 500 .875rem / 1.5rem var(--mono);
+    letter-spacing: .02em;
+    color: var(--ink);
+  }
+
+  .cv-facts__mark {
+    --mark-size: .625rem;
+    --mark-pip: 0;
+  }
+
+  /* Подсказка про колесо и клавиши — только в режиме слайдов и только там, где есть мышь:
+     без JavaScript страница идёт обычным скроллом, на сенсорном экране листают свайпом. */
+  /* Приглашение на обложке («напишите мне, созвонимся») видно всегда:
+     и без JavaScript, и на сенсорных экранах. В печать его прячет слой print. */
+
+  /* Узкие экраны: в шапке остаётся только фамилия — полное имя не помещается рядом с чипами. */
+  @media (width < 28rem) {
+    .brand-full {
+      display: none;
+    }
+  }
+
+  /* Узкий экран: длинное утверждение заголовка переносится, а не уходит за край. */
+  @media (width < 36rem) {
+    .section-head__claim {
+      white-space: normal;
+    }
+
+    .cv-facts li {
+      display: grid;
+      grid-template-columns: auto minmax(0, 1fr);
+      align-items: start;
+      column-gap: .625rem;
+    }
+
+    .cv-facts__mark {
+      margin-top: .4375rem;
+    }
+  }
+
+  /* Заглушка фото: рамка, внутри маркер и подпись. Снимок кладётся в .cv-photo__img. */
+  .cv-photo {
+    position: relative;
+    aspect-ratio: 4 / 5;
+    border: 1px solid var(--ink);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: .5rem;
+    text-align: center;
+    padding: .75rem;
+  }
+
+  .cv-photo__mark {
+    --mark-size: 2rem;
+  }
+
+  .cv-photo__label {
+    font: var(--label-font);
+    letter-spacing: .08em;
+    text-transform: uppercase;
+    color: var(--ink);
+  }
+
+  .cv-photo__note {
+    font: 400 .75rem / 1rem var(--mono);
+    color: var(--quiet);
+  }
+
+  .cv-photo__img {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+
+  @media (width >= 36rem) {
+    .cv-facts {
+      flex-direction: row;
+      flex-wrap: wrap;
+      column-gap: 2rem;
+    }
+  }
+
+  @media (width >= 64rem) {
+    .cv-cover {
+      grid-template-rows: [air] minmax(calc(var(--passage-ramp) + .5rem), 3.5rem) [head] auto [deck-air] minmax(1.5rem, 2rem) [deck] auto [photo-air] 0 [photo] 0 [open] minmax(3rem, 1fr) [action] auto [facts-air] minmax(1.5rem, 2.5rem) [facts] auto [vow-air] minmax(2rem, var(--vow-air)) [vow] auto [under] minmax(1rem, 1fr);
+    }
+
+    .cv-cover__photo {
+      grid-row: deck / vow;
+      grid-column: rail;
+      align-self: stretch;
+      justify-self: stretch;
+      width: 100%;
+      margin-bottom: 2rem;
+    }
+
+    .cv-cover__action {
+      grid-column: content;
+    }
+  }
+}
+
+/* ----------------------------------------------------------------------------
+   3. Полоса экрана и текст
+   ---------------------------------------------------------------------------- */
+@layer cv {
+  :root {
+    --cv-lead: clamp(1.125rem, calc(1rem + .6vw), 1.25rem);
+    --cv-leading: 1.6;
+    --cv-measure: 36em;
+  }
+
+  /* Без JavaScript экраны идут сплошным потоком. В режиме слайдов (data-deck)
+     воздух между экранами не нужен: экран занимает весь вьюпорт. */
+  html:not([data-deck]) .screen + .screen {
+    margin-top: var(--section-air);
+  }
+
+  html:not([data-deck]) .cv-panel + .cv-panel {
+    margin-top: var(--section-air);
+  }
+
+  .cv-panel-label {
+    margin: 1rem 0 0;
+  }
+
+  .cv-panel .section-head {
+    margin-bottom: 0;
+  }
+
+  .cv-head {
+    position: relative;
+  }
+
+  /* Длинные утверждение и подпись заголовка переносятся на всю ширину колонки,
+     а не уходят за край: на сайте они рассчитаны на короткие фразы. */
+  .section-head__claim,
+  .section-head__tail {
+    white-space: normal;
+  }
+
+  /* Число-«растр» в правой колонке — сверху, вровень с заголовком. Оно ниже
+     блока заголовка с подписью, поэтому фигура на всю ширину отстоит от него
+     не меньше чем на 2,5 рем. */
+  .cv-head > .rail-glyph {
+    --lattice-size: 9rem;
+    top: -.5rem;
+  }
+
+  /* Текст: 55–70 знаков в строке, воздух между абзацами, один абзац — одна мысль. */
+  .prose {
+    margin: 2rem 0 0;
+    max-width: var(--cv-measure);
+    font-size: var(--cv-lead);
+    line-height: var(--cv-leading);
+    color: var(--body);
+    text-align: left;
+    text-wrap: pretty;
+  }
+
+  .prose p {
+    margin: 0;
+  }
+
+  .prose p + p {
+    margin-top: 1.25em;
+  }
+
+  .prose__lead {
+    max-width: 30em;
+    font-size: 1.2em;
+    line-height: 1.45;
+    font-weight: 500;
+    color: var(--ink);
+  }
+
+  .prose p + .prose__lead {
+    margin-top: 1em;
+  }
+}
+
+/* ----------------------------------------------------------------------------
+   4. Фигуры с цифрами: плашки, диаграмма, шкала времени, схема, языки
+   ---------------------------------------------------------------------------- */
+@layer cv {
+  /* --- Путь: таблица --- */
+  .cv-path {
+    --table-name-w: min(18rem, 42%);
+    --table-name-font: 400 1rem / 1.5rem var(--sans);
+    margin-top: 2.5rem;
+  }
+
+  .cv-panel-label + .cv-path {
+    margin-top: 2rem;
+  }
+
+  .cv-path tbody th,
+  .cv-path tbody td {
+    padding-top: 1rem;
+    padding-bottom: 1rem;
+    vertical-align: top;
+  }
+
+  .cv-path .table__cell {
+    font-size: var(--cv-lead);
+    line-height: var(--cv-leading);
+    color: var(--body);
+  }
+
+  .cv-path .table__cell p {
+    margin: 0;
+  }
+
+  .cv-path .table__cell p + p {
+    margin-top: .75em;
+  }
+
+  .cv-years {
+    display: flex;
+    align-items: center;
+    gap: .5rem;
+    font: 500 .875rem / 1.5rem var(--mono);
+    letter-spacing: .02em;
+    color: var(--quiet);
+  }
+
+  .cv-role {
+    display: block;
+    font-weight: 700;
+    color: var(--ink);
+  }
+
+  .cv-place {
+    display: block;
+    color: var(--quiet);
+  }
+
+  .cv-pip {
+    --mark-size: .5rem;
+    --mark-pip: .25rem;
+  }
+
+  @media screen and (width < 48rem) {
+    .cv-path,
+    .cv-path tbody,
+    .cv-path tr,
+    .cv-path .table__name,
+    .cv-path .table__cell {
+      display: block;
+      width: auto;
+    }
+
+    .cv-path {
+      left: 0;
+    }
+
+    .cv-path tr {
+      padding: 1.25rem 0;
+    }
+
+    .cv-path tr.table__group-head,
+    .cv-path tr.table__group-head th {
+      padding-top: 0;
+    }
+
+    .cv-path .table__name,
+    .cv-path .table__cell {
+      padding: 0;
+    }
+
+    .cv-path .table__cell {
+      margin-top: .5rem;
+    }
+  }
+
+  /* --- Плашки-полосы: от крупной к мелкой --- */
+  .cv-bands {
+    margin: 2.5rem 0 0;
+    display: flex;
+    flex-direction: column;
+    gap: .5rem;
+  }
+
+  .cv-band {
+    --mark-size: 1.5rem;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: .5rem 1rem;
+    min-height: 4.5rem;
+    padding: .75rem 1rem;
+    background: var(--ink);
+    color: var(--ground);
+    --selection: var(--ground);
+    --selected: var(--ink);
+  }
+
+  .cv-band__value {
+    font-weight: 700;
+    line-height: 1;
+    letter-spacing: -.03em;
+    font-size: 1.5rem;
+  }
+
+  .cv-band__unit,
+  .cv-band__note {
+    font: var(--label-font);
+    letter-spacing: .08em;
+    text-transform: uppercase;
+  }
+
+  .cv-band__note {
+    flex-basis: 100%;
+    color: var(--closer-quiet, var(--quiet-inverse));
+  }
+
+  .cv-band__mark {
+    --face-bg: var(--ground);
+    --face-ink: var(--ink);
+    margin-left: auto;
+  }
+
+  .cv-band--first {
+    --mark-size: 3rem;
+  }
+
+  .cv-band--first .cv-band__value {
+    font-size: clamp(2.75rem, 9vw, 4.5rem);
+  }
+
+  .cv-band--first .cv-band__unit {
+    font-size: 1rem;
+    line-height: 1.5rem;
+  }
+
+  .cv-band--soon .cv-band__value {
+    font-size: clamp(2rem, 6vw, 3rem);
+  }
+
+  .cv-band--review {
+    --mark-size: 1rem;
+    background: none;
+    color: var(--ink);
+    --selection: var(--ink);
+    --selected: var(--ground);
+    border: 1px solid var(--ink);
+  }
+
+  .cv-band--review .cv-band__note {
+    color: var(--quiet);
+  }
+
+  .cv-band--review .cv-band__mark {
+    --face-bg: none;
+    --face-line: 1px solid var(--ink);
+    --face-ink: var(--ink);
+    --face-selected: var(--ground);
+  }
+
+  @media (width >= 48rem) {
+    .cv-band {
+      flex-wrap: nowrap;
+      min-height: 6rem;
+      padding: 0 1.5rem;
+    }
+
+    .cv-band--first {
+      min-height: 8.5rem;
+    }
+
+    .cv-band--soon {
+      min-height: 6.5rem;
+    }
+
+    .cv-band--review {
+      min-height: 5rem;
+    }
+
+    .cv-band__note {
+      flex-basis: auto;
+      margin-left: auto;
+    }
+
+    .cv-band__mark {
+      margin-left: 1rem;
+    }
+  }
+
+  /* --- Чёрные плашки: цифра и подпись --- */
+  .cv-plates {
+    margin: .5rem 0 0;
+    padding: 0;
+    list-style: none;
+    display: grid;
+    gap: .5rem;
+  }
+
+  .cv-plate {
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: .75rem;
+    min-height: 6rem;
+    padding: 1.25rem 1.5rem;
+    background: var(--ink);
+    color: var(--ground);
+    --selection: var(--ground);
+    --selected: var(--ink);
+  }
+
+  .cv-plate__value {
+    font-weight: 700;
+    font-size: clamp(1.5rem, 2.6vw, 2rem);
+    line-height: 1.2;
+    letter-spacing: -.02em;
+  }
+
+  .cv-plate__label {
+    font: var(--label-font);
+    letter-spacing: .08em;
+    text-transform: uppercase;
+  }
+
+  .cv-plate--outline {
+    background: none;
+    color: var(--ink);
+    --selection: var(--ink);
+    --selected: var(--ground);
+    border: 1px solid var(--ink);
+  }
+
+  .cv-plates--count {
+    margin-top: 2.5rem;
+  }
+
+  .cv-plates--count .cv-plate {
+    min-height: 11rem;
+  }
+
+  .cv-plates--count .cv-plate__value {
+    font-size: clamp(3.5rem, 9vw, 6rem);
+    line-height: 1;
+  }
+
+  /* Ряд из четырёх плашек — итоги экрана. */
+  .cv-plates--row {
+    margin-top: 2rem;
+  }
+
+  .cv-plates--row .cv-plate {
+    min-height: 5.5rem;
+  }
+
+  .cv-plates--row .cv-plate__value {
+    font-size: clamp(1.5rem, 2.2vw, 2rem);
+  }
+
+  .cv-plates--row .cv-plate__label {
+    font-size: .875rem;
+    line-height: 1.25rem;
+    letter-spacing: .02em;
+  }
+
+  @media (width >= 48rem), print {
+    .cv-plates {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: .5rem;
+    }
+
+    .cv-plates--row {
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+    }
+  }
+
+  /* --- Диаграмма лидов по месяцам --- */
+  .cv-chart {
+    --plot: 11rem;
+    margin: 2.5rem 0 0;
+  }
+
+  .cv-chart__plot {
+    position: relative;
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 1rem;
+  }
+
+  .cv-chart__plot::after {
+    content: "";
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 1.75rem;
+    height: 1px;
+    background: var(--ink);
+  }
+
+  .cv-chart__col {
+    display: flex;
+    flex-direction: column;
+  }
+
+  .cv-chart__stack {
+    margin-top: auto;
+    display: flex;
+    flex-direction: column;
+  }
+
+  .cv-chart__value {
+    margin-bottom: .5rem;
+    font: 500 1rem / 1.5rem var(--mono);
+    white-space: nowrap;
+  }
+
+  .cv-chart__bar {
+    display: block;
+    height: calc(var(--plot) * var(--value) / 100);
+    background: var(--ink);
+  }
+
+  .cv-chart__month {
+    height: 1.75rem;
+    margin-top: .75rem;
+    font: var(--label-font);
+    letter-spacing: .08em;
+    text-transform: uppercase;
+    color: var(--quiet);
+  }
+
+  .cv-chart__col--open .cv-chart__bar {
+    background: var(--ground);
+    border: 1px dashed var(--ink);
+  }
+
+  .cv-chart__note {
+    margin: 1rem 0 0;
+    font-size: 1rem;
+    line-height: 1.5rem;
+    color: var(--quiet);
+    text-wrap: pretty;
+  }
+
+  @media (width >= 48rem) {
+    .cv-chart {
+      --plot: 15rem;
+    }
+  }
+
+  /* --- Шкала времени: вручную, скрипт, парсер --- */
+  .cv-race {
+    margin: 2.5rem 0 0;
+    display: flex;
+    flex-direction: column;
+    gap: 1.25rem;
+  }
+
+  .cv-race__row {
+    display: grid;
+    grid-template-columns: 6rem minmax(0, 1fr) auto;
+    align-items: center;
+    gap: 1rem;
+  }
+
+  .cv-race__name {
+    font: var(--label-font);
+    letter-spacing: .08em;
+    text-transform: uppercase;
+    color: var(--ink);
+  }
+
+  .cv-race__track {
+    position: relative;
+    height: 2rem;
+    background: repeating-linear-gradient(to right, var(--hairline) 0 1px, transparent 1px calc(100% / 3));
+  }
+
+  .cv-race__bar {
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    left: calc(var(--start) * 1%);
+    width: calc((var(--end) - var(--start)) * 1%);
+  }
+
+  .cv-race__bar--was {
+    background: var(--ground);
+    border: 1px solid var(--ink);
+  }
+
+  .cv-race__bar--now,
+  .cv-race__bar--parser {
+    background: var(--ink);
+  }
+
+  .cv-race__time {
+    font: 500 1rem / 1.5rem var(--mono);
+    white-space: nowrap;
+  }
+
+  .cv-race__scale {
+    position: relative;
+    margin-left: 7rem;
+    height: 1.5rem;
+    font: 400 .875rem / 1.5rem var(--mono);
+    color: var(--quiet);
+  }
+
+  .cv-race__scale span {
+    position: absolute;
+    top: 0;
+  }
+
+  .cv-race__scale span:nth-child(1) {
+    left: 0;
+  }
+
+  .cv-race__scale span:nth-child(2) {
+    left: 33.333%;
+    translate: -50% 0;
+  }
+
+  .cv-race__scale span:nth-child(3) {
+    left: 66.667%;
+    translate: -50% 0;
+  }
+
+  .cv-race__scale span:nth-child(4) {
+    right: 0;
+  }
+
+  /* --- Схема работы бота --- */
+  .cv-flow {
+    margin: 2.5rem 0 0;
+  }
+
+  .cv-flow__grid {
+    display: grid;
+    gap: 1.25rem 0;
+    align-items: stretch;
+  }
+
+  .cv-flow__node {
+    display: flex;
+    align-items: center;
+    min-height: 4.5rem;
+    padding: .75rem 1rem;
+    border: 1px solid var(--ink);
+    font-size: 1rem;
+    line-height: 1.5rem;
+    font-weight: 500;
+  }
+
+  .cv-flow__node--source {
+    border-style: dashed;
+    font-weight: 400;
+  }
+
+  .cv-flow__node--bot {
+    background: var(--ink);
+    color: var(--ground);
+    --selection: var(--ground);
+    --selected: var(--ink);
+    border: 0;
+    justify-content: center;
+    text-align: center;
+    font: 500 .875rem / 1rem var(--mono);
+    letter-spacing: .08em;
+    text-transform: uppercase;
+  }
+
+  .cv-flow__node--result {
+    background: var(--ink);
+    color: var(--ground);
+    --selection: var(--ground);
+    --selected: var(--ink);
+  }
+
+  .cv-flow__tie {
+    position: relative;
+    display: block;
+    justify-self: center;
+    width: 2px;
+    height: 1.25rem;
+    background: var(--ink);
+  }
+
+  .cv-flow__tie::after {
+    content: "";
+    position: absolute;
+    left: -3px;
+    bottom: 0;
+    width: 8px;
+    height: 8px;
+    background: var(--ink);
+  }
+
+  /* Вторая связка от бота — только в схеме в два ряда. */
+  .cv-flow__tie--again {
+    display: none;
+  }
+
+  @media (width >= 48rem), print {
+    .cv-flow__grid {
+      grid-template-columns: minmax(0, 1.25fr) 1.5rem minmax(0, 1fr) 1.5rem minmax(0, 1.15fr) 1.5rem minmax(0, 1.25fr);
+      gap: .75rem 0;
+    }
+
+    .cv-flow__node {
+      min-height: 7rem;
+      padding: .75rem 1.25rem;
+      font-size: 1.0625rem;
+      line-height: 1.6;
+    }
+
+    /* Бот занимает две строки, и автоплейсинг путает вторую строку — колонки
+       расписаны явно: источник, связка, бот, связка, находка, связка, результат. */
+    .cv-flow__grid > :nth-child(1),
+    .cv-flow__grid > :nth-child(8) {
+      grid-column: 1;
+    }
+
+    .cv-flow__grid > :nth-child(2),
+    .cv-flow__grid > :nth-child(9) {
+      grid-column: 2;
+    }
+
+    .cv-flow__bot {
+      grid-column: 3;
+      grid-row: 1 / span 2;
+    }
+
+    .cv-flow__grid > :nth-child(4),
+    .cv-flow__grid > :nth-child(10) {
+      grid-column: 4;
+    }
+
+    .cv-flow__grid > :nth-child(5),
+    .cv-flow__grid > :nth-child(11) {
+      grid-column: 5;
+    }
+
+    .cv-flow__grid > :nth-child(6),
+    .cv-flow__grid > :nth-child(12) {
+      grid-column: 6;
+    }
+
+    .cv-flow__grid > :nth-child(7),
+    .cv-flow__grid > :nth-child(13) {
+      grid-column: 7;
+    }
+
+    .cv-flow__grid > :nth-child(n + 8) {
+      grid-row: 2;
+    }
+
+    .cv-flow__tie {
+      justify-self: stretch;
+      align-self: center;
+      width: auto;
+      height: 2px;
+    }
+
+    .cv-flow__tie::after {
+      left: auto;
+      right: 0;
+      top: -3px;
+      bottom: auto;
+    }
+
+    .cv-flow__tie--again {
+      display: block;
+    }
+  }
+
+  /* --- Языки --- */
+  .cv-langs {
+    margin: 3.5rem 0 0;
+    padding: 0;
+    list-style: none;
+    display: grid;
+    gap: .5rem;
+  }
+
+  .cv-lang__chip {
+    margin: 0;
+    min-height: 3.5rem;
+    padding: .5rem 1rem;
+    background: var(--ink);
+    color: var(--ground);
+    --selection: var(--ground);
+    --selected: var(--ink);
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    gap: .125rem;
+  }
+
+  .cv-lang__name {
+    font-size: 1.25rem;
+    line-height: 1.5rem;
+    font-weight: 700;
+  }
+
+  .cv-lang__level {
+    font: var(--label-font);
+    letter-spacing: .08em;
+    text-transform: uppercase;
+  }
+
+  .cv-lang__cells {
+    display: grid;
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+    gap: .25rem;
+    margin-top: .25rem;
+  }
+
+  .cv-lang__cells i {
+    display: block;
+    aspect-ratio: 1;
+    border: 1px solid var(--border);
+  }
+
+  .cv-lang__cells i.is-on {
+    position: relative;
+    border-color: var(--ink);
+    background: var(--ink);
+  }
+
+  .cv-lang__cells i.is-on::after {
+    content: "";
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    width: .5rem;
+    height: .5rem;
+    margin: -.25rem 0 0 -.25rem;
+    background: var(--ground);
+  }
+
+  /* Шкала уровней — по клеткам: на широком экране под последней карточкой. */
+  .cv-langs__scale {
+    margin: .5rem 0 0;
+  }
+
+  .cv-langs__ticks {
+    display: grid;
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+    gap: .25rem;
+    padding-inline: 1rem;
+    font: 400 .75rem / 1rem var(--mono);
+    color: var(--quiet);
+  }
+
+  .cv-langs__ticks i {
+    font-style: normal;
+    text-align: center;
+  }
+
+  @media (width >= 48rem), print {
+    .cv-langs {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 1rem;
+    }
+
+    .cv-lang__chip {
+      min-height: 5rem;
+      padding: .75rem 1.25rem;
+    }
+
+    .cv-langs__scale {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 1rem;
+    }
+
+    .cv-langs__scale::before,
+    .cv-langs__scale::after {
+      content: "";
+    }
+
+    .cv-langs__ticks {
+      padding-inline: 1.25rem;
+    }
+  }
+}
+
+/* ----------------------------------------------------------------------------
+   5. Тёмный экран контактов — по образцу подвала сайта
+   ---------------------------------------------------------------------------- */
+@layer cv {
+  /* Финальный экран — светлый: возвращаем обычные цвета сайта вместо инверсии подвала. */
+  .cv-light {
+    --ink: #111110;
+    --ground: #fff;
+    --border: #11111059;
+    --hairline: #11111026;
+    --ink-soft: #1111108c;
+    --quiet: #656561;
+    --body: #3a3a38;
+    --closer-quiet: #656561;
+    --red: #9c1c1c;
+    color: var(--ink);
+    background: var(--ground);
+  }
+
+  /* Ряды финального экрана — как у подвала сайта: заголовок, действие, подпись, имя.
+     Внизу воздуха больше: крупное имя не должно упираться в край экрана. */
+  .cv-light .cv-panel {
+    display: grid;
+    grid-template-rows: [air-over] minmax(1rem, 1fr) [head] min-content [row] min-content [note] min-content [seam] minmax(1.5rem, 1fr) [sign] min-content [air-vow] minmax(1rem, 1fr) [vow] min-content [air-under] minmax(2.5rem, 1fr);
+  }
+
+  .cv-light .cv-contact {
+    display: flex;
+    width: 100%;
+  }
+
+  .cv-light .cv-contact .page-link__box {
+    display: flex;
+    width: 100%;
+  }
+
+  .cv-light .cv-contact .face {
+    flex: 1;
+  }
+
+  .cv-light .cv-contact .face b {
+    flex: 1;
+  }
+
+  /* Действия: на телефоне — колонкой во всю ширину; от 36 рем — сетка 2×2,
+     под ней кнопка и подпись. Перенос по высоте выключен: иначе элементы
+     с flex-basis 100% встают в ряд и уезжают за край. */
+  .cv-light .closer-action {
+    flex-direction: column;
+    flex-wrap: nowrap;
+    align-items: stretch;
+    gap: .5rem;
+  }
+
+  .cv-light .closer-action > * {
+    flex: none;
+    order: 0;
+  }
+
+  .cv-light .closer-action .cut-button {
+    margin-top: 1rem;
+  }
+
+  .cv-light .action__note {
+    margin: .5rem 0 0;
+  }
+
+  @media (width >= 36rem) {
+    .cv-light .closer-action {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      column-gap: var(--gutter);
+      row-gap: .5rem;
+    }
+
+    .cv-light .closer-action .action__note {
+      grid-column: 2;
+      align-self: center;
+      margin: 1rem 0 0;
+    }
+  }
+
+  .cv-light .site-footer__foot {
+    display: block;
+  }
+
+  .cv-light .site-footer__copy {
+    margin: 0;
+    font-size: .875rem;
+    line-height: 1.5rem;
+  }
+
+  .site-footer__grain-art {
+    --fit-cap: 5rem;
+    font-size: min(8.9cqw, 5rem);
+  }
+
+  html[data-script="latin"] .site-footer__grain-art {
+    font-size: min(12.4cqw, 5rem);
+  }
+
+  @media (width >= 64rem) {
+    .site-footer__grain-art {
+      --fit-cap: 7.2rem;
+      font-size: min(8.9cqw, 7.2rem);
+    }
+
+    html[data-script="latin"] .site-footer__grain-art {
+      font-size: min(12.4cqw, 7.2rem);
+    }
+  }
+
+  @media (width >= 36rem) {
+    .cv-light .cv-contact,
+    .cv-light .closer-action .cut-button {
+      max-width: none;
+      min-width: 0;
+    }
+  }
+}
+
+/* ----------------------------------------------------------------------------
+   6. Печать и «Скачать резюме (PDF)»: обычный документ. Экран начинается с новой
+   страницы, его полосы идут подряд и переносятся целиком.
+   ---------------------------------------------------------------------------- */
+@page {
+  margin: 10mm;
+}
+
+@layer print {
+  @media print {
+    html[data-deck],
+    html[data-deck] body {
+      overflow: visible;
+    }
+
+    .screens,
+    .screen,
+    .panels,
+    .panel {
+      position: static !important;
+      display: block !important;
+      visibility: visible !important;
+      transform: none !important;
+      overflow: visible !important;
+      height: auto !important;
+      min-height: 0 !important;
+    }
+
+    .screen,
+    .panel {
+      margin: 0 !important;
+      padding: 0 !important;
+    }
+
+    .screen {
+      break-before: page;
+    }
+
+    .screen:first-child {
+      break-before: auto;
+    }
+
+    .panel {
+      break-inside: avoid;
+    }
+
+    .panel + .panel {
+      margin-top: 1.75rem !important;
+      border-top: 1px solid #111110;
+      padding-top: 1.25rem !important;
+    }
+
+    .site-header,
+    .scrollbar,
+    .deck-status,
+    .page-turn__ink,
+    .raster,
+    .raster-loupe,
+    .passage-plate,
+    .passage-ramp,
+    .loupe-band,
+    .rail-glyph,
+    [data-lattice],
+    .face.fill,
+    .cut-button,
+    .cv-cover .action__note,
+    /* Заглушка фото не печатается; настоящее фото (img) — остаётся. */
+    .cv-photo:not(:has(img)) {
+      display: none !important;
+    }
+
+    [data-r],
+    [data-r] * {
+      visibility: visible !important;
+      -webkit-mask: none !important;
+      mask: none !important;
+      clip-path: none !important;
+    }
+
+    /* Тёмный экран на бумаге становится светлым. */
+    .screen.site-footer {
+      display: block !important;
+      background: #fff;
+      color: #111110;
+      --ink: #111110;
+      --ground: #fff;
+      --border: #111110;
+      --hairline: #11111026;
+      --ink-soft: #1111108c;
+      --quiet: #656561;
+      --body: #3a3a38;
+      --closer-quiet: #656561;
+    }
+
+    /* Браузер по умолчанию не печатает фон, поэтому документ не опирается на него:
+       закрашенные блоки выходят контуром — и краску экономит. */
+    .cv-plate,
+    .cv-band,
+    .cv-lang__chip,
+    .cv-flow__node--bot,
+    .cv-flow__node--result,
+    .cv-light .page-link,
+    .cv-light .page-link__box {
+      background: #fff !important;
+      color: #111110 !important;
+      border: 1px solid #111110 !important;
+    }
+
+    .cv-plate *,
+    .cv-band *,
+    .cv-lang__chip *,
+    .cv-flow__node *,
+    .cv-light .page-link * {
+      color: #111110 !important;
+    }
+
+    .cv-chart__bar,
+    .cv-race__bar {
+      background: #fff !important;
+      border: 1px solid #111110 !important;
+    }
+
+    .cv-lang__cells i.is-on {
+      background: #fff !important;
+      border: 2px solid #111110 !important;
+    }
+
+    .cv-lang__cells i.is-on::after,
+    .cv-band__mark {
+      display: none !important;
+    }
+
+    /* Крупное «растровое» имя в печати — обычной строкой. */
+    .cv-cover__vow,
+    .site-footer__vow {
+      display: block !important;
+      margin: 1.5rem 0 0 !important;
+    }
+
+    .cv-cover__vow > .sr-only,
+    .site-footer__vow > .sr-only {
+      display: block !important;
+      position: static;
+      width: auto;
+      height: auto;
+      margin: 0;
+      overflow: visible;
+      clip-path: none;
+      white-space: normal;
+      font-size: 2rem;
+      line-height: 2.5rem;
+      font-weight: 700;
+      letter-spacing: -.03em;
+    }
+  }
+}
+
+/* ----------------------------------------------------------------------------
+   7. Без анимаций
+   ---------------------------------------------------------------------------- */
+@layer deck {
+  @media (prefers-reduced-motion: reduce) {
+    html[data-deck] .panels {
+      transition: none;
+    }
+  }
+}
