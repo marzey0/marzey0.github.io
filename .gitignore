@@ -10,5 +10,5 @@ _probe.html
 img/photo.png
 
 # Печатная версия резюме и собранный PDF — локальные артефакты, в репозиторий не входят
-resume.html
+make_pdf.py
 Markus_Zeifert_CV.pdf
